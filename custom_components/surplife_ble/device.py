@@ -48,6 +48,8 @@ class SurplifeDevice:
         self._callbacks: list[Callable[[], None]] = []
         self._state_event = asyncio.Event()
         self.state = SurplifeState()
+        # last channel values where not both were 0, restored on power-on
+        self._last_lit: tuple[int, int] = (100, 100)
 
     @property
     def address(self) -> str:
@@ -74,6 +76,7 @@ class SurplifeDevice:
         if mfr and (state := parse_advertisement(mfr)) and self._client is None:
             if state != self.state:
                 self.state = state
+                self._remember_lit()
                 self._fire()
 
     # --- commands -------------------------------------------------------
@@ -81,6 +84,10 @@ class SurplifeDevice:
     async def turn_on(self) -> None:
         await self._send(CMD_POWER_ON)
         self.state.power = True
+        # With both channels at 0 the chain is "on" but dark: restore the
+        # last values that were not both 0 (100/100 if none known yet).
+        if not self.state.c1 and not self.state.c2:
+            await self.set_channels(*self._last_lit)
         self._fire()
 
     async def turn_off(self) -> None:
@@ -93,7 +100,13 @@ class SurplifeDevice:
         c2 = self.state.c2 if c2 is None else c2
         await self._send(cmd_channels(c1 or 0, c2 or 0))
         self.state.c1, self.state.c2 = int(c1 or 0), int(c2 or 0)
+        self._remember_lit()
         self._fire()
+
+    def _remember_lit(self) -> None:
+        c1, c2 = self.state.c1 or 0, self.state.c2 or 0
+        if c1 or c2:
+            self._last_lit = (c1, c2)
 
     async def update(self) -> None:
         """Ask the device for its state and wait briefly for the answer."""
@@ -155,6 +168,7 @@ class SurplifeDevice:
         if state is None:
             return
         self.state = state
+        self._remember_lit()
         self._state_event.set()
         self._fire()
 
