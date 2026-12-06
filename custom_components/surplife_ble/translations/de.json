@@ -1,0 +1,25 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "SURPLIFE-Lichterkette",
+        "data": { "address": "Gerät" }
+      },
+      "confirm": {
+        "description": "{name} einrichten? Vorher die SURPLIFE-App schließen, die Kette nimmt nur eine Verbindung an."
+      }
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits eingerichtet",
+      "no_devices_found": "Keine SURPLIFE-/IOTBT-Lichterkette gefunden. SURPLIFE-App schließen und prüfen, ob ein Bluetooth-Proxy in Reichweite ist.",
+      "not_supported": "Gerät wird nicht unterstützt"
+    }
+  },
+  "entity": {
+    "number": {
+      "warmweiss": { "name": "Warmweiß" },
+      "farbe": { "name": "Farbe" }
+    }
+  }
+}

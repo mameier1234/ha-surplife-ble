@@ -1,0 +1,17 @@
+{
+  "domain": "surplife_ble",
+  "name": "SURPLIFE BLE",
+  "bluetooth": [
+    { "local_name": "IOTBT*", "connectable": true },
+    { "manufacturer_id": 23042, "connectable": true }
+  ],
+  "codeowners": ["@mameier1234"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/mameier1234/ha-surplife-ble",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/mameier1234/ha-surplife-ble/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
