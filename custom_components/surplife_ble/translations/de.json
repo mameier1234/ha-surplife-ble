@@ -4,7 +4,9 @@
     "step": {
       "user": {
         "title": "SURPLIFE-Lichterkette",
-        "data": { "address": "Gerät" }
+        "data": {
+          "address": "Gerät"
+        }
       },
       "confirm": {
         "description": "{name} einrichten? Vorher die SURPLIFE-App schließen, die Kette nimmt nur eine Verbindung an."
@@ -18,8 +20,18 @@
   },
   "entity": {
     "number": {
-      "warmweiss": { "name": "Warmweiß" },
-      "farbe": { "name": "Farbe" }
+      "warmweiss": {
+        "name": "Warmweiß"
+      },
+      "farbe": {
+        "name": "Farbe"
+      },
+      "effekt_tempo": {
+        "name": "Effekt-Tempo"
+      },
+      "effekt_helligkeit": {
+        "name": "Effekt-Helligkeit"
+      }
     }
   }
 }

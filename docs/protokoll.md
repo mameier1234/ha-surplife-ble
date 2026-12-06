@@ -47,3 +47,28 @@ EA 81 01 00 49 09 <power> <mode> 01 50 <C1> <C2>
 
 - Name: `IOTBT` + die letzten Stellen der MAC (z. B. `IOTBTA74`)
 - Scan Response, Herstellerdaten zu Company `0x5A02`: `21 <power> <mode> 01 50 <C1> <C2> 00 …`
+
+## Effekte (zweiter Mitschnitt)
+
+| Payload | Bedeutung |
+|---|---|
+| `E0 02 00 <effekt> <tempo> <helligkeit>` | Effekt starten; Tempo/Helligkeit 0–100, `FF` = unverändert |
+| `E3 01 00 <C1> <C2>` | zurück auf statisch |
+
+Im Zustand ist `mode` = `70` bei Effekt, `61` bei statisch; danach folgen Effekt-Nummer und Tempo. Die Effekt-Helligkeit meldet die Kette nicht zurück.
+
+| Nr. | Effekt (App) |
+|---|---|
+| A0 | Auto |
+| 01 / 02 / 03 | C1 / C2 / C1+C2 dauerhaft |
+| 04 / 05 / 08 | C1 / C2 / C1+C2 Atmen |
+| 0D / 0E | C1 / C2 Funkeln |
+| 06 / 07 | C1 / C2 Wechselfunkeln |
+| 09 | C1+C2 Verlauf |
+| 0A | C1+C2 Wechselblitz |
+| 0B | C1+C2 Lauffunkeln |
+| 0C | C1+C2 Wechselverlauf |
+| 0F | C1+C2 Blitz |
+| 10 | C1+C2 Übergang |
+
+Die Zuordnung folgt der Reihenfolge, in der die Effekte im Mitschnitt angetippt wurden.

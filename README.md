@@ -6,9 +6,11 @@ Custom Integration für SURPLIFE-Lichterketten (Zengge „IOTBT“-Controller), 
 
 | Entität | Funktion |
 |---|---|
-| `light.…` | Ein/Aus |
+| `light.…` | Ein/Aus und 17 Effekte der App (plus „Statisch“) |
 | `number.…_warmweiss` | Kanal C1 (Warmweiß), 0–100 % |
 | `number.…_farbe` | Kanal C2 (Farbe), 0–100 % |
+| `number.…_effekt_tempo` | Tempo des laufenden Effekts |
+| `number.…_effekt_helligkeit` | Helligkeit des laufenden Effekts |
 
 Den Zustand liest die Integration auf zwei Wegen: aus den Antworten der Kette auf jeden Befehl und, solange keine Verbindung besteht, passiv aus ihren Bluetooth-Advertisements. Nach 60 Sekunden ohne Befehl trennt sie die Verbindung wieder.
 
@@ -23,5 +25,6 @@ Getestet mit: SURPLIFE-Lichterkette, Advertising-Name `IOTBTA74`, Produkt-ID `0x
 
 ## Grenzen
 
-- Effekte, Timer und Musikmodus der App sind noch nicht eingebaut, die standen nicht im Mitschnitt.
+- Timer und Musikmodus der App sind noch nicht eingebaut.
+- Wer Warmweiß oder Farbe verstellt, beendet einen laufenden Effekt; die Kette wechselt dann auf statisch.
 - Das Protokoll ist aus einem einzigen Mitschnitt rekonstruiert, siehe [docs/protokoll.md](docs/protokoll.md).

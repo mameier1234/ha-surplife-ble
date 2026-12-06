@@ -29,10 +29,27 @@ def test_notification():
     # split into 20-byte chunks like a small MTU would
     states = [a.feed(frame[i : i + 20]) for i in range(0, len(frame), 20)]
     st = states[-1]
-    assert st == p.SurplifeState(power=True, mode=0x61, c1=48, c2=100)
+    assert st == p.SurplifeState(power=True, mode=0x61, effect=1, speed=0x50, c1=48, c2=100)
     assert all(s is None for s in states[:-1])
 
 
 def test_advertisement():
     st = p.parse_advertisement(bytes.fromhex("2124700150646400"))
-    assert st == p.SurplifeState(power=False, mode=0x70, c1=100, c2=100)
+    assert st == p.SurplifeState(power=False, mode=0x70, effect=1, speed=0x50, c1=100, c2=100)
+
+
+def test_effect_frames_match_capture():
+    # Auto, C1 dauerhaft, C1 Atmen speed 41 / brightness 53 (capture 2)
+    assert p.cmd_effect(0xA0, 80, 100).hex() == "e00200a05064"
+    assert p.cmd_effect(0x01, 80, 100).hex() == "e00200015064"
+    assert p.cmd_effect(0x04, brightness=53).hex() == "e0020004ff35"
+    assert p.cmd_effect(0x04, speed=41).hex() == "e002000429ff"
+    assert len(p.EFFECTS) == 17
+
+
+def test_effect_state():
+    st = p.parse_state_payload(bytes.fromhex("EA8101004909237004296464"))
+    assert st.mode == p.MODE_EFFECT and st.effect == 4 and st.speed == 0x29
+    assert st.effect_name == "C1 Atmen"
+    static = p.parse_state_payload(bytes.fromhex("EA8101004909236101503064"))
+    assert static.effect_name is None and static.c1 == 48

@@ -26,6 +26,9 @@ from .protocol import (
     SurplifeState,
     build_frame,
     cmd_channels,
+    cmd_effect,
+    MODE_EFFECT,
+    MODE_STATIC,
     parse_advertisement,
 )
 
@@ -50,6 +53,8 @@ class SurplifeDevice:
         self.state = SurplifeState()
         # last channel values where not both were 0, restored on power-on
         self._last_lit: tuple[int, int] = (100, 100)
+        # effect brightness is not reported by the chain, keep it locally
+        self.effect_brightness: int = 100
 
     @property
     def address(self) -> str:
@@ -86,7 +91,11 @@ class SurplifeDevice:
         self.state.power = True
         # With both channels at 0 the chain is "on" but dark: restore the
         # last values that were not both 0 (100/100 if none known yet).
-        if not self.state.c1 and not self.state.c2:
+        if (
+            self.state.mode != MODE_EFFECT
+            and not self.state.c1
+            and not self.state.c2
+        ):
             await self.set_channels(*self._last_lit)
         self._fire()
 
@@ -100,6 +109,7 @@ class SurplifeDevice:
         c2 = self.state.c2 if c2 is None else c2
         await self._send(cmd_channels(c1 or 0, c2 or 0))
         self.state.c1, self.state.c2 = int(c1 or 0), int(c2 or 0)
+        self.state.mode = MODE_STATIC
         self._remember_lit()
         self._fire()
 
@@ -107,6 +117,43 @@ class SurplifeDevice:
         c1, c2 = self.state.c1 or 0, self.state.c2 or 0
         if c1 or c2:
             self._last_lit = (c1, c2)
+
+    async def set_effect(
+        self,
+        effect_id: int,
+        speed: int | None = None,
+        brightness: int | None = None,
+    ) -> None:
+        """Start an effect (also switches the chain on)."""
+        if not self.state.power:
+            await self._send(CMD_POWER_ON)
+            self.state.power = True
+        await self._send(cmd_effect(effect_id, speed, brightness))
+        self.state.mode = MODE_EFFECT
+        self.state.effect = effect_id
+        if speed is not None:
+            self.state.speed = int(speed)
+        if brightness is not None:
+            self.effect_brightness = int(brightness)
+        self._fire()
+
+    async def set_static(self) -> None:
+        """Leave the effect and show the static channel values again."""
+        await self.set_channels()
+
+    async def set_effect_speed(self, speed: int) -> None:
+        if self.state.mode == MODE_EFFECT and self.state.effect is not None:
+            await self.set_effect(self.state.effect, speed=speed)
+        else:
+            self.state.speed = int(speed)
+            self._fire()
+
+    async def set_effect_brightness(self, brightness: int) -> None:
+        if self.state.mode == MODE_EFFECT and self.state.effect is not None:
+            await self.set_effect(self.state.effect, brightness=brightness)
+        else:
+            self.effect_brightness = int(brightness)
+            self._fire()
 
     async def update(self) -> None:
         """Ask the device for its state and wait briefly for the answer."""

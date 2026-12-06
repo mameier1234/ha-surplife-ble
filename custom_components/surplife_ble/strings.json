@@ -4,7 +4,9 @@
     "step": {
       "user": {
         "title": "SURPLIFE light chain",
-        "data": { "address": "Device" }
+        "data": {
+          "address": "Device"
+        }
       },
       "confirm": {
         "description": "Set up {name}? Close the SURPLIFE app first, the chain accepts only one connection."
@@ -18,8 +20,18 @@
   },
   "entity": {
     "number": {
-      "warmweiss": { "name": "Warm white" },
-      "farbe": { "name": "Colour" }
+      "warmweiss": {
+        "name": "Warm white"
+      },
+      "farbe": {
+        "name": "Colour"
+      },
+      "effekt_tempo": {
+        "name": "Effect speed"
+      },
+      "effekt_helligkeit": {
+        "name": "Effect brightness"
+      }
     }
   }
 }
