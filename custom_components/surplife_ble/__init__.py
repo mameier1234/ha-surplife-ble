@@ -46,12 +46,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SurplifeConfigEntry) -> 
         )
     )
 
-    try:
-        await device.update()
-    except Exception as err:  # noqa: BLE001 - state will come from adverts later
-        _LOGGER.debug("Initial state query failed: %s", err)
-
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Query the state in the background so setup never waits on a BLE
+    # connection (that left the entry stuck in "initialising").
+    async def _initial_update() -> None:
+        try:
+            await device.update()
+        except Exception as err:  # noqa: BLE001 - adverts deliver state too
+            _LOGGER.debug("Initial state query failed: %s", err)
+
+    entry.async_create_background_task(
+        hass, _initial_update(), f"{entry.title} initial update"
+    )
     return True
 
 
